@@ -1,0 +1,7 @@
+# =============================================================================
+# @file pnpm-workspace.yaml
+# @brief Declares the monorepo packages managed by pnpm.
+# =============================================================================
+packages:
+  - 'apps/*'
+  - 'packages/*'
