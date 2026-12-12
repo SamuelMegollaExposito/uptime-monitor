@@ -1,0 +1,16 @@
+# =============================================================================
+# @file .gitattributes
+# @brief Normalizes line endings to LF so the repo behaves the same on
+#        WSL, Linux, macOS and Windows checkouts.
+# =============================================================================
+
+* text=auto eol=lf
+
+# Scripts must always use LF or they break inside Linux containers
+*.sh text eol=lf
+
+# Binary assets
+*.png binary
+*.jpg binary
+*.ico binary
+*.woff2 binary
