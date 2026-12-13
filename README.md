@@ -11,7 +11,7 @@
 - 🔐 **JWT authentication** with access and refresh tokens
 - ⏱️ **Asynchronous worker** (BullMQ + Redis) that checks every monitor on its own interval
 - 📈 **SQL analytics** in PostgreSQL: uptime %, **p95 latency** with `percentile_cont`, time-bucketed series
-- ⚡ **Composite indexes** tuned for time-range queries per monitor
+- ⚡ **Composite covering indexes** tuned for time-range queries per monitor
 - 🚨 **Incident detection** and **webhook alerts** (Discord / Slack)
 - 📊 **React dashboard** with charts and a **public status page**
 - 🐳 Fully **dockerized**
@@ -29,28 +29,45 @@ flowchart LR
     Worker -->|alerts| Hooks[Discord / Slack]
 ```
 
+## Database
+
+```mermaid
+erDiagram
+  users ||--o{ monitors : owns
+  users ||--o{ alert_channels : owns
+  monitors ||--o{ checks : records
+  monitors ||--o{ incidents : has
+  monitors ||--o{ monitor_alert_channels : notifies
+  alert_channels ||--o{ monitor_alert_channels : receives
+```
+
+- Schema defined in hand-written, versioned SQL migrations (`packages/db/migrations`).
+- Custom forward-only migration runner with advisory locking and checksum verification.
+- Indexing strategy documented in [ADR 0002](docs/adr/0002-checks-indexing-strategy.md).
+
 ## Tech stack
 
-| Layer    | Technology                             |
-| -------- | -------------------------------------- |
-| Frontend | React, Vite, TypeScript, Recharts      |
-| API      | Node.js 24, Express, TypeScript, Zod   |
-| Jobs     | BullMQ, Redis                          |
-| Database | PostgreSQL 17 (raw SQL + migrations)   |
-| Tooling  | pnpm workspaces, ESLint, Prettier      |
-| Infra    | Docker, Docker Compose, GitHub Actions |
+| Layer     | Technology                              |
+| --------- | --------------------------------------- |
+| Frontend  | React, Vite, TypeScript, Recharts       |
+| API       | Node.js 24, Express, TypeScript, Zod    |
+| Jobs      | BullMQ, Redis                           |
+| Database  | PostgreSQL 17 (raw SQL + migrations)    |
+| Tooling   | pnpm workspaces, ESLint, Prettier       |
+| Infra     | Docker, Docker Compose, GitHub Actions  |
 
 ## Project structure
 
 ```
 apps/
-  api/       REST API (Express)
-  worker/    Check scheduler and processor (BullMQ)
-  web/       Dashboard and public status page (React)
+  api/         REST API (Express)
+  worker/      Check scheduler and processor (BullMQ)
+  web/         Dashboard and public status page (React)
 packages/
-  shared/    Shared types and validation schemas
-db/
-  migrations/  Versioned SQL migrations
+  db/          PostgreSQL pool, SQL migrations and migration runner
+  shared/      Shared types and validation schemas
+docs/
+  adr/         Architecture Decision Records
 ```
 
 ## Getting started
@@ -58,8 +75,8 @@ db/
 ### Prerequisites
 
 - Node.js 24 (`nvm use`)
-- pnpm via Corepack (`corepack enable`)
-- Docker with Compose v2
+- pnpm via Corepack (`corepack enable pnpm`)
+- Docker Engine with Compose v2
 
 ### Setup
 
@@ -69,13 +86,27 @@ cd uptime-monitor
 cp .env.example .env
 pnpm install
 pnpm infra:up      # starts PostgreSQL and Redis
+pnpm db:migrate    # applies the database schema
 ```
+
+### Database commands
+
+| Command                 | Description                          |
+| ----------------------- | ------------------------------------ |
+| `pnpm db:migrate`       | Apply all pending migrations         |
+| `pnpm db:status`        | List applied and pending migrations  |
+| `pnpm db:new <name>`    | Create a new empty migration file    |
+
+## Architecture decisions
+
+- [ADR 0001: Raw SQL with a custom forward-only migration runner](docs/adr/0001-raw-sql-forward-only-migrations.md)
+- [ADR 0002: Indexing strategy for the `checks` table](docs/adr/0002-checks-indexing-strategy.md)
 
 ## Roadmap
 
 - [x] Repository bootstrap and tooling
-- [ ] Database schema, migrations and composite indexes
-- [ ] API skeleton (config, logging, error handling)
+- [x] Database schema, migrations and composite indexes
+- [ ] API skeleton (config, logging, error handling, OpenAPI docs)
 - [ ] JWT authentication
 - [ ] Monitors CRUD
 - [ ] Check worker (BullMQ)
