@@ -1,0 +1,15 @@
+/**
+ * @file tsconfig.json
+ * @brief TypeScript configuration for the @uptime/db package.
+ * @note  TypeScript 6 defaults `types` to [], so Node types are listed explicitly.
+ */
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    "rootDir": "src",
+    "outDir": "dist",
+    "tsBuildInfoFile": "dist/.tsbuildinfo",
+    "types": ["node"]
+  },
+  "include": ["src"]
+}
