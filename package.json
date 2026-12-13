@@ -20,7 +20,10 @@
     "format:check": "prettier --check .",
     "infra:up": "docker compose up -d postgres redis",
     "infra:down": "docker compose down",
-    "infra:logs": "docker compose logs -f postgres redis"
+    "infra:logs": "docker compose logs -f postgres redis",
+    "db:migrate": "pnpm --filter @uptime/db migrate",
+    "db:status": "pnpm --filter @uptime/db migrate:status",
+    "db:new": "pnpm --filter @uptime/db migrate:new"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
